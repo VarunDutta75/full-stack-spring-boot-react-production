@@ -1,0 +1,59 @@
+name: Student App CD
+
+on:
+  workflow_run:
+    workflows: ["Student App CI"]
+    types: [completed]
+    branches: ["main"]
+
+permissions: {}
+
+jobs:
+  deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Log in to GHCR for a private package
+        if: vars.GHCR_PACKAGE_PRIVATE == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ vars.GHCR_USERNAME }}
+          password: ${{ secrets.GHCR_READ_TOKEN }}
+
+      - name: Pull and deploy from the existing project directory
+        env:
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
+        run: |
+          set -Eeuo pipefail
+
+          if [[ -z "$DEPLOY_DIR" ]]; then
+            echo "Set the DEPLOY_DIR Actions variable to the existing project directory on the self-hosted runner." >&2
+            exit 1
+          fi
+
+          cd "$DEPLOY_DIR"
+          if [[ ! -f compose.yaml ]]; then
+            echo "compose.yaml was not found in DEPLOY_DIR: $DEPLOY_DIR" >&2
+            exit 1
+          fi
+
+          docker compose config --quiet
+          docker compose pull app
+          docker compose up -d --no-build
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 5 http://127.0.0.1:8080/api/v1/students >/dev/null; then
+              echo "Deployment health check passed."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Deployment health check failed at http://127.0.0.1:8080/api/v1/students" >&2
+          docker compose ps app
+          exit 1
