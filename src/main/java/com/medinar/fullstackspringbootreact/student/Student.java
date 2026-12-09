@@ -1,5 +1,7 @@
 package com.medinar.fullstackspringbootreact.student;
 
+import java.io.Serializable;
+
 import lombok.*;
 
 import javax.persistence.*;
@@ -15,7 +17,8 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 @Entity
 @Table
-public class Student {
+public class Student implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     @Id
     @SequenceGenerator(

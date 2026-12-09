@@ -1,12 +1,9 @@
 package com.medinar.fullstackspringbootreact.student;
-
 import com.medinar.fullstackspringbootreact.student.exception.BadRequestException;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-
 import javax.validation.Valid;
 import java.util.List;
-
 @AllArgsConstructor
 @RestController
 @RequestMapping(path = "api/v1/students")
@@ -17,6 +14,11 @@ public class StudentController {
     @GetMapping
     public List<Student> getAllStudents() {
         return studentService.getAllStudents();
+    }
+
+    @GetMapping("/{studentId}")
+    public Student getStudentById(@PathVariable Long studentId) {
+        return studentService.getStudentById(studentId);
     }
 
     @PostMapping
