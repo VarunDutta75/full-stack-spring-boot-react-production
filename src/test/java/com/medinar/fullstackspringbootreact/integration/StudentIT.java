@@ -3,6 +3,7 @@ package com.medinar.fullstackspringbootreact.integration;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.javafaker.Faker;
+import com.medinar.fullstackspringbootreact.TestSecurityConfig;
 import com.medinar.fullstackspringbootreact.student.Gender;
 import com.medinar.fullstackspringbootreact.student.Student;
 import com.medinar.fullstackspringbootreact.student.StudentRepository;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         locations = "classpath:application-it.properties"
 )
 @AutoConfigureMockMvc
+@Import(TestSecurityConfig.class)
 public class StudentIT {
 
     @Autowired

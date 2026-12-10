@@ -1,6 +1,6 @@
 import './App.css';
 import {Fragment, useEffect, useState} from "react";
-import {deleteStudent, getAllStudents} from "./Client";
+import {deleteStudent, getAllStudents, logoutUser} from "./Client";
 import {
     Avatar,
     Badge,
@@ -24,6 +24,7 @@ import {
     PlusCircleOutlined,
     TeamOutlined,
     UserOutlined,
+    LogoutOutlined,
     LinkedinOutlined,
     GithubOutlined
 } from '@ant-design/icons';
@@ -146,6 +147,18 @@ function App() {
             });
         }).finally(() => setFetching(false))
 
+    const handleLogout = () =>
+        logoutUser()
+            .then(() => {
+                window.location.assign("/login");
+            })
+            .catch(error => {
+                errorNotification(
+                    "Logout failed",
+                    error.message || "Unable to log out"
+                );
+            });
+
     useEffect(() => {
         console.log("component is mounted");
         fetchStudents();
@@ -216,6 +229,13 @@ function App() {
                                 <Menu.Item key="4">Tom</Menu.Item>
                                 <Menu.Item key="5">Bill</Menu.Item>
                                 <Menu.Item key="6">Alex</Menu.Item>
+                                <Menu.Item
+                                    key="logout"
+                                    icon={<LogoutOutlined/>}
+                                    onClick={handleLogout}
+                                >
+                                    Logout
+                                </Menu.Item>
                             </SubMenu>
                             <SubMenu key="sub2" icon={<TeamOutlined/>} title="Team">
                                 <Menu.Item key="7">Admin</Menu.Item>
