@@ -50,9 +50,6 @@ public class SecurityConfig {
                             response.sendRedirect("/");
                         }
                     })
-                    .failureHandler((request, response, exception) ->
-                            response.sendError(401)
-                    )
                 .and()
                 .logout()
                     .logoutUrl("/api/v1/auth/logout")

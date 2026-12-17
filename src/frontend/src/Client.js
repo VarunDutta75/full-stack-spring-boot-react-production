@@ -17,10 +17,12 @@ export const getAllStudents = () =>
         .then(checkStatus);
 
 export const addNewStudent = student =>
+
     getCsrfToken().then(csrfToken =>
         fetch("api/v1/students", {
                 credentials: "same-origin",
                 headers: {
+
                     'Content-Type': 'application/json',
                     'X-XSRF-TOKEN': csrfToken
                 },
